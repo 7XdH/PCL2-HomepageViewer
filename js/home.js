@@ -16,7 +16,7 @@ import { HOME_CONTENT_WIDTH, computeHomeZoom } from "./app/home-fit.js";
 import { createAppearance } from "./app/appearance.js";
 import { getProxyUaCandidates } from "./ua.js";
 import { isMinecraftUrl, normalizeExternalUrl } from "./url.js";
-import { showRuntimeHint } from "./shell/helpers.js";
+import { showRuntimeHint, bindLiveRegions, announce } from "./shell/helpers.js";
 import { PclModal } from "./shell/modal.js";
 import { LruCache } from "./lru-cache.js";
 import { PRESET_CACHE_LIMIT } from "./limits.js";
@@ -65,6 +65,10 @@ function safeStorage() {
   }
 }
 
+// One polite live region for this page too; the hint bars are decoration, the
+// conclusion is announced here.
+bindLiveRegions(document.querySelector("#homeAnnouncer"));
+
 const homeModal = new PclModal({
   host: dom.panel,
   layerClass: "home-modal",
@@ -76,6 +80,7 @@ const shell = {
   showHint(text, type = "Blue") {
     // Same code path as the viewer's PclShell.showHint, so a hint raised here
     // looks and behaves exactly like one raised in the full preview.
+    announce(text);
     return showRuntimeHint(dom.hintStack, text, type);
   },
   showModal(options) {
@@ -240,6 +245,7 @@ async function renderNow() {
     if (token !== renderToken) return;
     renderer.render(content, { baseUrl: state.baseUrl });
     if (token !== renderToken) return;
+    announce(renderer.issues.length ? "主页已渲染，存在属性告警" : "主页已渲染");
     if (renderer.issues.length) {
       // The viewer lists these under the render stats; here one hint is enough
       // to say the page would not load in PCL as written.
@@ -255,6 +261,7 @@ async function renderNow() {
     if (token !== renderToken) return;
     if (error?.name === "AbortError") return;
     showMessage("主页加载失败", String(error?.message || error));
+    announce("主页加载失败");
   } finally {
     if (renderAbort === controller) renderAbort = null;
   }

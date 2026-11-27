@@ -440,17 +440,29 @@ export async function runRegression() {
     return { before, after };
   });
 
-  await makeCheck(results, "加载中与渲染结果都有可播报状态", async () => {
+  await makeCheck(results, "全页只有一个 polite 播报区", async () => {
     const layer = document.getElementById("pclLoadingLayer");
     const announcer = document.getElementById("renderAnnouncer");
     const root = document.getElementById("pclHomeRoot");
     if (!layer) throw new Error("找不到加载层");
     if (!announcer) throw new Error("找不到渲染播报节点");
-    if (layer.getAttribute("role") !== "status") throw new Error("加载层缺少 role=status");
-    if (layer.getAttribute("aria-live") !== "polite") throw new Error("加载层不是 polite live region");
     if (announcer.getAttribute("role") !== "status") throw new Error("播报节点缺少 role=status");
     if (announcer.getAttribute("aria-live") !== "polite") throw new Error("播报节点不是 polite live region");
     if (!announcer.classList.contains("sr-only")) throw new Error("播报节点会占版面");
+    if (getComputedStyle(announcer).position !== "absolute") throw new Error("sr-only 没生效");
+
+    // Nothing else on the page may be a live region: a fast-changing hint stack,
+    // a loading caption and the commit time would all fight the announcer.
+    const others = ["pclLoadingLayer", "pclHintStack", "pclProfileName", "pclLaunchMeta"].map((id) =>
+      document.getElementById(id)
+    );
+    for (const node of others) {
+      if (!node) continue;
+      if (node.hasAttribute("aria-live")) throw new Error(`#${node.id} 仍是 live region`);
+      if (node.getAttribute("role") === "status") throw new Error(`#${node.id} 仍带 role=status`);
+    }
+    const live = [...document.querySelectorAll("[aria-live], [role='status'], [role='alert']")];
+    if (live.length !== 1) throw new Error(`页面上还有 ${live.length} 个 live region`);
 
     // aria-busy must be cleared after the initial render settled.
     if (root.getAttribute("aria-busy") === "true") throw new Error("初始渲染完成后 aria-busy 仍为 true");
@@ -469,7 +481,8 @@ export async function runRegression() {
       throw new Error(`播报文本不符合预期：${announcer.textContent}`);
     }
 
-    // The loading layer must be a real live region while it is visible.
+    // The loading layer still shows its caption; it just is not a live region,
+    // so the interstitial state is never read out mid-sentence.
     shell.setLoading(true, "正在拉取联网主页…");
     if (!layer.isConnected || layer.hidden) throw new Error("setLoading(true) 没有显示加载层");
     if (!layer.textContent.includes("正在拉取联网主页")) throw new Error("加载文案没有同步");

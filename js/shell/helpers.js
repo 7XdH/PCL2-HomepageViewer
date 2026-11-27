@@ -259,6 +259,33 @@ export const timeString = (date) => {
   return d.toLocaleTimeString("zh-CN", { hour12: false });
 };
 
+// ---------------------------------------------------------------------------
+// Accessibility: one polite live region per page
+// ---------------------------------------------------------------------------
+
+// Registered once by the page owner (js/shell/base.js for the viewer, js/home.js
+// for the standalone page). Nothing here creates or configures the node, so the
+// markup stays the single place that decides what is announced.
+let announcerNode = null;
+
+export function bindLiveRegions(node) {
+  announcerNode = node || null;
+}
+
+// A page keeps exactly one polite region and every conclusion goes through it:
+// render results, errors and hint texts. Clearing first re-arms the same
+// sentence, so a repeated "已渲染 12 个控件" is announced again rather than
+// swallowed as an unchanged region.
+export function announce(message) {
+  if (!announcerNode) return;
+  const text = String(message ?? "").trim();
+  if (!text) return;
+  announcerNode.textContent = "";
+  window.setTimeout(() => {
+    announcerNode.textContent = text;
+  }, 30);
+}
+
 // A div with role="button" or role="tab" is announced as a button but does not
 // activate on Enter/Space the way a native <button> does. This shim restores
 // that behaviour, and stops Space from scrolling the page underneath.

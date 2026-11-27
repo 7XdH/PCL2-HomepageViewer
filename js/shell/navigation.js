@@ -6,7 +6,8 @@ import {
   ACCOUNTS,
   timeString,
   saveShellPreferences,
-  bindPressable
+  bindPressable,
+  announce
 } from "./helpers.js";
 import { EVENT_LOG_LIMIT, EVENT_DATA_LIMIT } from "../limits.js";
 
@@ -114,6 +115,9 @@ export class PclShellNavigation extends PclShellBase {
     if (this.accountButton) {
       this.accountButton.setAttribute("aria-label", `账户信息，当前离线登录（${this.account.name}）`);
     }
+    // The name itself is plain text now, so a swap is only audible through the
+    // shared announcer — otherwise switching avatar looks silent.
+    announce(`当前账户：${this.account.name}`);
   }
 
   toggleMinimized(force) {

@@ -10,6 +10,7 @@ import { createAppearance } from "./app/appearance.js";
 import { SOURCE_STATE_PERSIST_LIMIT, assertSourceWithinLimit, PRESET_CACHE_LIMIT } from "./limits.js";
 import { LruCache } from "./lru-cache.js";
 import { parseRemoteHomeUrl } from "./url.js";
+import { announce } from "./shell/helpers.js";
 import { classifyRenderError, renderErrorCaption } from "./app/render-error.js";
 import { resolveExportSource } from "./app/export-source.js";
 import { PRESETS, FALLBACK_XAML } from "./app/preset-catalog.js";
@@ -40,7 +41,6 @@ const $ = {
   sourceLabel: el("sourceLabel"),
   renderStats: el("renderStats"),
   renderIssues: el("renderIssues"),
-  renderAnnouncer: el("renderAnnouncer"),
   runtimePill: el("runtimePill"),
   runtimeText: el("runtimeText"),
   fileInput: el("fileInput"),
@@ -149,15 +149,10 @@ function setRuntime(text, mode = "ready") {
 }
 
 // 画布本身就是一段会整体替换的文档树，渲染期间标 aria-busy 让读屏先别读
-// 半成品；结论再通过 renderAnnouncer 播报一次。清空再写入是为了让重复的
-// 相同结论也能被重新朗读。
+// 半成品；结论再播报一次。播报节点和「清空再写入」的重播技巧都在
+// js/shell/helpers.js，全页只有一个 polite 区域。
 function announceRender(message) {
-  const node = $.renderAnnouncer;
-  if (!node) return;
-  node.textContent = "";
-  window.setTimeout(() => {
-    node.textContent = message;
-  }, 30);
+  announce(message);
 }
 
 function setCanvasBusy(busy) {

@@ -11,7 +11,9 @@ import {
   fetchLatestCommit,
   showRuntimeHint,
   readShellPreferences,
-  saveShellPreferences
+  saveShellPreferences,
+  bindLiveRegions,
+  announce
 } from "./helpers.js";
 
 export class PclShellBase {
@@ -60,6 +62,12 @@ export class PclShellBase {
     this.latestCommit = null;
     this.commitAbort = null;
 
+    // One polite live region for the whole launcher: render results (js/app.js),
+    // hints, account and version changes all speak through it. The hint bars
+    // stay visible, but they are decoration — a fast-changing stack read
+    // element by element is noise, the conclusion is what a screen reader needs.
+    bindLiveRegions(document.getElementById("renderAnnouncer"));
+
     this.bindWindowControls();
     this.bindAccountSwitcher();
     this.bindTooltips();
@@ -72,6 +80,7 @@ export class PclShellBase {
   showHint(text, type = "Blue") {
     // Everything about the bar itself lives in helpers.js so the standalone
     // homepage page (js/home.js) raises byte-identical hints.
+    announce(text);
     return showRuntimeHint(this.hintStack, text, type);
   }
 
@@ -176,7 +185,10 @@ export class PclShellBase {
     // cached content. Placeholders such as {version} are expanded at load time,
     // so that round trip is what makes them reflect the new instance. Report the
     // change here and let the caller replay the cached source.
-    if (changed) this.onVersionChange?.({ name: this.version, meta: version.meta });
+    if (changed) {
+      announce(`当前版本：${version.name}`);
+      this.onVersionChange?.({ name: this.version, meta: version.meta });
+    }
   }
 
   openUrl(url) {

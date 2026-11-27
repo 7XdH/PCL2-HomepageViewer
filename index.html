@@ -300,7 +300,7 @@
                     <div class="pcl-avatar__hat"></div>
                     <span class="pcl-avatar__shine"></span>
                   </div>
-                  <div class="pcl-profile__name" id="pclProfileName" aria-live="polite">Steve</div>
+                  <div class="pcl-profile__name" id="pclProfileName">Steve</div>
                   <div class="pcl-profile__sub">离线账户 · 点击切换</div>
                 </div>
 
@@ -321,7 +321,7 @@
                     <span class="pcl-launch-button__text">启动游戏</span>
                     <span class="pcl-launch-button__version" id="pclLaunchVersion">1.20.1-Fabric</span>
                   </button>
-                  <div class="pcl-launch-meta" id="pclLaunchMeta" aria-live="polite" title="正在获取最近提交…">最近提交：正在获取…</div>
+                  <div class="pcl-launch-meta" id="pclLaunchMeta" title="正在获取最近提交…">最近提交：正在获取…</div>
                 </div>
               </aside>
 
@@ -354,7 +354,7 @@
               </section>
             </div>
 
-            <div class="pcl-hint-stack" id="pclHintStack" aria-live="polite" aria-atomic="false"></div>
+            <div class="pcl-hint-stack" id="pclHintStack"></div>
 
             <div class="pcl-modal-layer" id="pclModalLayer" hidden>
               <div class="pcl-modal" role="dialog" aria-modal="true" aria-labelledby="pclModalTitle" aria-describedby="pclModalCaption">
@@ -367,7 +367,7 @@
               </div>
             </div>
 
-            <div class="pcl-loading-layer" id="pclLoadingLayer" role="status" aria-live="polite" hidden>
+            <div class="pcl-loading-layer" id="pclLoadingLayer" hidden>
               <span class="pcl-loading-ring" aria-hidden="true"></span>
               <span class="pcl-loading-text" id="pclLoadingText">正在加载主页…</span>
             </div>
@@ -401,7 +401,8 @@
 
   <input id="fileInput" type="file" accept=".xaml,.xml,.txt,text/xml,application/xml" hidden>
   <div class="pcl-tooltip" id="pclTooltip" role="tooltip" hidden></div>
-  <!-- 渲染结果对读屏只播报一次结论，避免和加载层的 role=status 重复朗读。 -->
+  <!-- 全页唯一的 polite 播报区：渲染结果、提示条、账户与版本变化都从这里出声。
+       其余会变的文字（加载层、提示条、账户名、提交时间）保持静态，避免抢读。 -->
   <div class="sr-only" id="renderAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <div class="boot-fallback" id="bootFallback" hidden>

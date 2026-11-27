@@ -886,6 +886,21 @@ img {
    Runtime hints — PCL's bottom-left gradient bars
    -------------------------------------------------------------------------- */
 
+/* Announcement-only text: still in the accessibility tree, out of the layout.
+   It lives here, not in css/app.css, because home.html loads only the PCL
+   stylesheets and needs the same utility for its announcer. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .pcl-hint-stack {
   position: absolute;
   bottom: 20px;
