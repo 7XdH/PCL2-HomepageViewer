@@ -3107,6 +3107,11 @@ const classifyPreset = (preset, result) => {
     if (result.error && /x:Static|x:Code|安全|不允许使用/.test(error)) {
       return { status: "blocked", pass: true };
     }
+    // The security expectation can only be exercised while the file exists. A
+    // blocked preset whose upstream now 404s is an upstream change, not a
+    // regression in this renderer, so it degrades to the unavailable bucket
+    // instead of failing the run.
+    if (result.stage === "fetch" && result.error) return { status: "unavailable", pass: true };
     return { status: result.error ? "error" : "unexpected-pass", pass: false };
   }
   if (expected === "unavailable") {

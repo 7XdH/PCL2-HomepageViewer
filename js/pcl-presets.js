@@ -61,7 +61,9 @@ export const PCL2_PRESETS = [
     expected: "ok"
   },
   { id: 14, name: "今日新闻热点", url: "https://pcl.wyc-w.top/index.xaml", expected: "ok" },
-  { id: 15, name: "Minecraft 芝士站", url: "https://mkss-services.awaeric.xyz", expected: "ok" },
+  // 2026-11-27 实测：根路径已改成返回 application/json（站点改名 MKSS.Next），
+  // 代理按内容类型拒绝，PCL 自己拿到这串 JSON 也无法解析，因此归为上游不可用。
+  { id: 15, name: "Minecraft 芝士站", url: "https://mkss-services.awaeric.xyz", expected: "unavailable" },
   { id: 16, name: "整合包推荐引擎", url: "https://qawsedrftgyhujiko.fun/pcl2/Custom.xaml", expected: "ok" },
   { id: 17, name: "Bangumi 番剧主页", url: "https://bangumi.p.kaphia.top", expected: "ok" },
   { id: 18, name: "Bilibili 热门", url: "https://bilibili.p.kaphia.top", expected: "ok" },
