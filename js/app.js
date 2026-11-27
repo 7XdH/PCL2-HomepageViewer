@@ -212,10 +212,24 @@ function setActiveTab(tab, { focus = false } = {}) {
   }
   for (const pane of document.querySelectorAll(".source-pane")) {
     const active = pane.dataset.pane === tab;
-    pane.hidden = !active;
+    // hidden="until-found" keeps inactive panels in the browser's find-in-page
+    // index, so ⌘F can still reach text the current tab does not show.
+    if (active) pane.removeAttribute("hidden");
+    else pane.setAttribute("hidden", "until-found");
     pane.classList.toggle("is-active", active);
   }
   if (tab === "code" && !codeDirty) syncEditor(lastRenderedContent);
+}
+
+// Find-in-page can reveal a panel that was hidden="until-found". When it does,
+// the browser fires beforematch on that panel, and the tab state has to follow
+// or the visible panel would disagree with the selected tab.
+function bindPaneReveal() {
+  for (const pane of document.querySelectorAll(".source-pane")) {
+    pane.addEventListener("beforematch", () => {
+      setActiveTab(pane.dataset.pane, { focus: true });
+    });
+  }
 }
 
 // Arrow keys walk the tablist in DOM order and wrap around, so the last tab can
@@ -638,6 +652,7 @@ function bindUi() {
     button.addEventListener("click", () => setActiveTab(button.dataset.tab));
   }
   bindTabKeyboard();
+  bindPaneReveal();
 
   $.dropzone?.addEventListener("click", () => $.fileInput.click());
   $.fileInput?.addEventListener("change", () => {

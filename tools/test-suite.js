@@ -2560,6 +2560,33 @@ export async function runRegression() {
     await sleep(60);
     if (active()?.dataset.tab !== "file") throw new Error(`Home 没有回到第一个标签：${active()?.dataset.tab}`);
 
+    // Inactive panels stay in the browser's find-in-page index, which only
+    // works while the value is the "until-found" keyword and no CSS forces
+    // them to display:none.
+    const filePane = document.getElementById("tabFile");
+    const codePane = document.getElementById("tabCode");
+    if (filePane.hasAttribute("hidden")) throw new Error("当前面板不应带 hidden");
+    if (codePane.getAttribute("hidden") !== "until-found") {
+      throw new Error(`未选中的面板没有 hidden="until-found"：${codePane.getAttribute("hidden")}`);
+    }
+    if (getComputedStyle(codePane).display !== "none" || codePane.checkVisibility?.() === true) {
+      throw new Error("未选中的面板仍然可见");
+    }
+
+    // A find-in-page hit inside a hidden panel fires beforematch on it; the tab
+    // state has to follow, or the visible panel disagrees with the selection.
+    codePane.dispatchEvent(new Event("beforematch"));
+    await sleep(80);
+    if (active()?.dataset.tab !== "code") throw new Error("beforematch 没有同步标签选中态");
+    if (codePane.hasAttribute("hidden")) throw new Error("beforematch 后面板仍然是隐藏的");
+
+    // Selection must not be colour alone: the underline is a border on the
+    // pseudo-element, so it survives forced colors.
+    const selectedUnderline = getComputedStyle(active(), "::after").borderTopWidth;
+    if (!selectedUnderline || selectedUnderline === "0px") {
+      throw new Error(`选中标签缺少下划线形状指示：${selectedUnderline}`);
+    }
+
     // Put the panel back so later checks see the original source tab.
     tabs.find((tab) => tab.dataset.tab === "file")?.click();
     await sleep(60);

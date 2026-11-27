@@ -91,7 +91,7 @@
             <p class="field-note">本地文件只会在浏览器内存中读取，不会上传到任何服务器。</p>
           </section>
 
-          <section class="source-pane" id="tabUrl" role="tabpanel" aria-labelledby="tabBtnUrl" data-pane="url" hidden>
+          <section class="source-pane" id="tabUrl" role="tabpanel" aria-labelledby="tabBtnUrl" data-pane="url" hidden="until-found">
             <label class="field-label" for="urlInput">联网主页地址</label>
             <div class="input-row">
               <input class="lab-input" id="urlInput" type="url" spellcheck="false" placeholder="https://example.com/Custom.xaml">
@@ -109,7 +109,7 @@
             </div>
           </section>
 
-          <section class="source-pane" id="tabCode" role="tabpanel" aria-labelledby="tabBtnCode" data-pane="code" hidden>
+          <section class="source-pane" id="tabCode" role="tabpanel" aria-labelledby="tabBtnCode" data-pane="code" hidden="until-found">
             <div class="code-editor">
               <pre class="code-lines" id="codeLines" aria-hidden="true">1</pre>
               <textarea class="code-input" id="codeEditor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="PCL 自定义主页 XAML 源码"></textarea>

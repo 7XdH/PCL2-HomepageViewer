@@ -396,6 +396,7 @@ body {
 }
 
 .source-tab {
+  position: relative;
   height: 28px;
   padding: 0;
   border: 0;
@@ -417,6 +418,27 @@ body {
   box-shadow: 0 1px 4px rgba(52, 61, 74, 0.12);
 }
 
+/* Selection is never colour alone (WCAG 1.4.1): a short underline adds a
+   shape. It is a border on a pseudo-element, not a background or a
+   box-shadow, because forced colors removes both and would leave the selected
+   tab indistinguishable. Only transform animates, so it stays on the
+   compositor. */
+.source-tab::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 14px;
+  border-top: 2px solid currentColor;
+  border-radius: 1px;
+  transform: translateX(-50%) scaleX(0);
+  transition: transform 140ms ease;
+}
+
+.source-tab.is-active::after {
+  transform: translateX(-50%) scaleX(1);
+}
+
 /* Only the active tab holds the roving tabindex, so the ring has to read as
    "this tab", not "this panel is selected". The ring is an outline, not a
    translucent box-shadow: forced colors drops box-shadow entirely, and the
@@ -431,10 +453,12 @@ body {
   margin-top: 13px;
 }
 
-.source-pane[hidden] {
-  display: none;
-}
-
+/* The panels carry no display rule on purpose: hidden="until-found" hides the
+   panel contents with content-visibility so find-in-page can still reach them,
+   and a display:none here would silently switch that off. Browsers without
+   until-found treat the value as a plain hidden and hide the panel themselves.
+   Panels stay free of padding and borders, which a hidden panel would still
+   paint as an empty strip. */
 .source-pane {
   animation: pane-in 180ms ease both;
 }
