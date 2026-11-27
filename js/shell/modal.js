@@ -130,6 +130,9 @@ export class PclModal {
     return this.chain;
   }
 
+  // activeIndex 是默认聚焦/高亮的按钮。确认类弹窗把安全动作排在末位（Escape
+  // 也回落到末位），破坏性确认再显式传 activeIndex 指向它，回车落下去就是
+  // 取消而不是销毁操作。
   present({ title = "提示", caption = "", buttons = ["确定"], warn = false, activeIndex = 0 } = {}) {
     const buttonList = (Array.isArray(buttons) ? buttons : [buttons]).map((button) =>
       typeof button === "string" ? { label: button } : button

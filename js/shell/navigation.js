@@ -125,10 +125,12 @@ export class PclShellNavigation extends PclShellBase {
 
   async closeWindow() {
     if (this.windowEl.classList.contains("is-closed")) return;
+    // 破坏性确认：默认高亮必须落在「取消」上，否则回车会直接关掉预览。
     const choice = await this.showModal({
       title: "关闭 PCL 预览",
       caption: "关闭后，主页仍会保留在内存中。可以点击“重新打开”继续预览。",
-      buttons: ["关闭", "取消"]
+      buttons: ["关闭", "取消"],
+      activeIndex: 1
     });
     if (choice !== 0) return;
     this.windowEl.classList.add("is-closed");
