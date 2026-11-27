@@ -900,9 +900,18 @@ body {
 }
 
 .preset-item:hover .preset-item__arrow,
+.preset-item:focus-visible .preset-item__arrow,
 .preset-item.is-active .preset-item__arrow {
   opacity: 1;
   transform: translateX(0);
+}
+
+/* 触屏没有 hover：箭头本来就是可点提示，默认显示，否则这些设备永远看不到它。 */
+@media (hover: none) {
+  .preset-item__arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .preset-subheading {

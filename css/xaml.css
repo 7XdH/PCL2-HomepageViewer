@@ -205,7 +205,8 @@
   transition: box-shadow 200ms ease, background-color 200ms ease, height 250ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.pcl-card.has-mouse-animation:hover {
+.pcl-card.has-mouse-animation:hover,
+.pcl-card.has-mouse-animation:focus-visible {
   box-shadow:
     0 1px 3px rgba(72, 144, 245, 0.4),
     0 0 0 1px rgba(255, 255, 255, 0.42) inset;
@@ -231,7 +232,8 @@
   transition: color 90ms ease;
 }
 
-.pcl-card.has-mouse-animation:hover .pcl-card__title {
+.pcl-card.has-mouse-animation:hover .pcl-card__title,
+.pcl-card.has-mouse-animation:focus-visible .pcl-card__title {
   color: var(--pcl-c2);
 }
 
@@ -258,7 +260,8 @@
   overflow: visible;
 }
 
-.pcl-card.has-mouse-animation:hover .pcl-card__chevron {
+.pcl-card.has-mouse-animation:hover .pcl-card__chevron,
+.pcl-card.has-mouse-animation:focus-visible .pcl-card__chevron {
   color: var(--pcl-c2);
 }
 

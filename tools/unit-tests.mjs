@@ -526,6 +526,22 @@ test("styles: keyboard focus rings are outlines, with a forced-colors fallback",
   assert.match(appearance, /\.lab-input:focus-visible \{/);
 });
 
+test("styles: hover-only affordances also show on focus and on touch", () => {
+  const app = fs.readFileSync(new URL("../css/app.css", import.meta.url), "utf8");
+  const xaml = fs.readFileSync(new URL("../css/xaml.css", import.meta.url), "utf8");
+
+  // 只在 :hover 里出现的东西，键盘用户和触屏用户都拿不到（WCAG 2.1.1 / 1.4.13）。
+  assert.match(app, /\.preset-item:focus-visible \.preset-item__arrow/);
+  assert.match(app, /@media \(hover: none\) \{[^}]*\.preset-item__arrow \{[^}]*opacity: 1;/s);
+  for (const selector of [
+    ".pcl-card.has-mouse-animation:focus-visible {",
+    ".pcl-card.has-mouse-animation:focus-visible .pcl-card__title {",
+    ".pcl-card.has-mouse-animation:focus-visible .pcl-card__chevron {"
+  ]) {
+    assert.ok(xaml.includes(selector), `缺少键盘等价态 ${selector}`);
+  }
+});
+
 test("boot: the fallback waits for ready, not just for the module", async () => {
   // js/boot.js must stay a classic script (it runs over file:// where ES modules
   // are blocked), so pull the decision table off the global it installs.
