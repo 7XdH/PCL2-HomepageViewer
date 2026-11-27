@@ -17,6 +17,7 @@ import { createAppearance } from "./app/appearance.js";
 import { getProxyUaCandidates } from "./ua.js";
 import { isMinecraftUrl, normalizeExternalUrl } from "./url.js";
 import { showRuntimeHint } from "./shell/helpers.js";
+import { PclModal } from "./shell/modal.js";
 import { LruCache } from "./lru-cache.js";
 import { PRESET_CACHE_LIMIT } from "./limits.js";
 
@@ -64,83 +65,26 @@ function safeStorage() {
   }
 }
 
+const homeModal = new PclModal({
+  host: dom.panel,
+  layerClass: "home-modal",
+  detachOnClose: true,
+  idPrefix: "homeModal"
+});
+
 const shell = {
   showHint(text, type = "Blue") {
     // Same code path as the viewer's PclShell.showHint, so a hint raised here
     // looks and behaves exactly like one raised in the full preview.
     return showRuntimeHint(dom.hintStack, text, type);
   },
-  showModal({ title = "提示", caption = "", buttons = ["确定"], warn = false, activeIndex = 0 } = {}) {
-    // A modal is how PCL reports anything the user must acknowledge, so this
-    // page keeps a real one instead of collapsing it into a hint: the same
-    // class names as the viewer mean css/pcl-theme.css already styles it.
-    const buttonList = (Array.isArray(buttons) ? buttons : [buttons]).map((button) =>
-      typeof button === "string" ? { label: button } : button
-    );
-    if (!buttonList.length) buttonList.push({ label: "确定" });
-    const highlight =
-      Number.isInteger(activeIndex) && activeIndex >= 0 && activeIndex < buttonList.length ? activeIndex : 0;
-    return new Promise((resolve) => {
-      const layer = document.createElement("div");
-      layer.className = "pcl-modal-layer home-modal";
-      const modal = document.createElement("div");
-      modal.className = "pcl-modal";
-      modal.setAttribute("role", "dialog");
-      modal.setAttribute("aria-modal", "true");
-      const inner = document.createElement("div");
-      inner.className = "pcl-modal__inner";
-      const heading = document.createElement("h2");
-      heading.className = "pcl-modal__title";
-      heading.textContent = title;
-      const rule = document.createElement("div");
-      rule.className = "pcl-modal__rule";
-      rule.setAttribute("aria-hidden", "true");
-      const body = document.createElement("div");
-      body.className = "pcl-modal__caption";
-      body.textContent = String(caption ?? "");
-      const row = document.createElement("div");
-      row.className = "pcl-modal__buttons";
-      if (warn) layer.classList.add("is-warn");
-      modal.setAttribute("aria-labelledby", "homeModalTitle");
-      heading.id = "homeModalTitle";
-      const finish = (index) => {
-        layer.classList.add("is-leaving");
-        modal.classList.add("is-leaving");
-        document.removeEventListener("keydown", onKeyDown);
-        window.setTimeout(() => {
-          layer.remove();
-          resolve(index);
-        }, 170);
-      };
-      const onKeyDown = (event) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        finish(buttonList.length > 1 ? buttonList.length - 1 : 0);
-      };
-      buttonList.forEach((button, index) => {
-        const node = document.createElement("button");
-        node.type = "button";
-        node.className = "pcl-modal__button";
-        if (buttonList.length > 1 && index === highlight) {
-          node.classList.add("pcl-modal__button--highlight");
-          node.setAttribute("aria-current", "true");
-        }
-        if (warn && index === 0) node.classList.add("pcl-modal__button--red");
-        node.textContent = button.label ?? "确定";
-        node.addEventListener("click", () => finish(index));
-        row.append(node);
-      });
-      inner.append(heading, rule, body, row);
-      modal.append(inner);
-      layer.append(modal);
-      dom.panel?.append(layer);
-      document.addEventListener("keydown", onKeyDown);
-      window.setTimeout(() => {
-        const active = row.children[highlight] || row.querySelector("button");
-        active?.focus();
-      }, 40);
-    });
+  showModal(options) {
+    // Same markup, focus trap, inert background and focus return as the
+    // viewer's modal — see js/shell/modal.js. It is built on first use and
+    // removed on close, so this page ships no modal markup of its own.
+    return homeModal.open(options);
   },
+
   // The runtime records every event through the shell; the viewer shows them in
   // a log, and here the only place they can surface is the hint band. Errors are
   // already reported by the runtime's own modal, so this stays quiet.

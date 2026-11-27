@@ -1,4 +1,5 @@
 import { isMinecraftUrl, normalizeExternalUrl } from "../url.js";
+import { PclModal } from "./modal.js";
 import {
   VERSIONS,
   ACCOUNTS,
@@ -22,8 +23,6 @@ export class PclShellBase {
     this.version = preferences.version;
     this.account = ACCOUNTS[preferences.account] || ACCOUNTS.Steve;
     this.events = [];
-    this.modalChain = Promise.resolve();
-    this.modalInert = new Map();
     this.currentPage = "Launch";
     this.tooltipTimer = 0;
     this.tooltipTarget = null;
@@ -48,9 +47,7 @@ export class PclShellBase {
     this.subpageBasePage = "Launch";
     this.hintStack = document.getElementById("pclHintStack");
     this.modalLayer = document.getElementById("pclModalLayer");
-    this.modalTitle = document.getElementById("pclModalTitle");
-    this.modalCaption = document.getElementById("pclModalCaption");
-    this.modalButtons = document.getElementById("pclModalButtons");
+    this.modal = new PclModal({ layer: this.modalLayer });
     this.loadingLayer = document.getElementById("pclLoadingLayer");
     this.loadingText = document.getElementById("pclLoadingText");
     this.versionName = document.getElementById("pclVersionName");
@@ -78,116 +75,19 @@ export class PclShellBase {
     return showRuntimeHint(this.hintStack, text, type);
   }
 
+  // The modal itself lives in js/shell/modal.js: the standalone homepage page
+  // (js/home.js) needs the same markup, focus trap, inert background and focus
+  // return, so both shells drive one controller instead of a copy each.
   setBackgroundInert(active) {
-    if (!this.modalLayer) return;
-    if (active) {
-      if (this.modalInert.size) return;
-      let node = this.modalLayer;
-      while (node && node !== document.body && node.parentElement) {
-        const parent = node.parentElement;
-        for (const sibling of parent.children) {
-          if (sibling === node || sibling.contains(this.modalLayer)) continue;
-          this.modalInert.set(sibling, sibling.inert);
-          sibling.inert = true;
-        }
-        node = parent;
-      }
-      return;
-    }
-
-    for (const [element, previous] of this.modalInert) {
-      element.inert = previous;
-    }
-    this.modalInert.clear();
+    this.modal.setBackgroundInert(active);
   }
 
   showModal(options) {
-    const run = () => this.openModal(options);
-    this.modalChain = this.modalChain.then(run, run);
-    return this.modalChain;
+    return this.modal.open(options);
   }
 
-  openModal({ title = "提示", caption = "", buttons = ["确定"], warn = false, activeIndex = 0 } = {}) {
-    const buttonList = (Array.isArray(buttons) ? buttons : [buttons]).map((button) =>
-      typeof button === "string" ? { label: button } : button
-    );
-    if (!buttonList.length) buttonList.push({ label: "确定" });
-    const highlightIndex =
-      Number.isInteger(activeIndex) && activeIndex >= 0 && activeIndex < buttonList.length ? activeIndex : 0;
-
-    const previousFocus = document.activeElement;
-    this.modalTitle.textContent = title;
-    this.modalCaption.textContent = String(caption ?? "");
-    this.modalButtons.replaceChildren();
-    this.modalLayer.classList.toggle("is-warn", Boolean(warn));
-    this.modalLayer.classList.remove("is-leaving");
-    this.modalLayer.hidden = false;
-    this.setBackgroundInert(true);
-
-    return new Promise((resolve) => {
-      let settled = false;
-      const finish = (index) => {
-        if (settled) return;
-        settled = true;
-        this.modalLayer.classList.add("is-leaving");
-        this.modalLayer.querySelector(".pcl-modal")?.classList.add("is-leaving");
-        document.removeEventListener("keydown", onKeyDown);
-        window.setTimeout(() => {
-          this.modalLayer.hidden = true;
-          this.modalLayer.classList.remove("is-leaving", "is-warn");
-          this.modalLayer.querySelector(".pcl-modal")?.classList.remove("is-leaving");
-          this.setBackgroundInert(false);
-          previousFocus?.focus?.({ preventScroll: true });
-          resolve(index);
-        }, 170);
-      };
-
-      const onKeyDown = (event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          finish(buttonList.length > 1 ? buttonList.length - 1 : 0);
-        } else if (event.key === "Tab") {
-          const focusable = Array.from(
-            this.modalLayer.querySelectorAll(
-              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-            )
-          ).filter((element) => !element.inert && element.getClientRects().length > 0);
-          if (!focusable.length) return;
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-          if (!this.modalLayer.contains(document.activeElement)) {
-            event.preventDefault();
-            first.focus();
-          } else if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
-        }
-      };
-
-      buttonList.forEach((button, index) => {
-        const node = document.createElement("button");
-        node.type = "button";
-        node.className = "pcl-modal__button";
-        if (buttonList.length > 1 && index === highlightIndex) {
-          node.classList.add("pcl-modal__button--highlight");
-          node.setAttribute("aria-current", "true");
-        }
-        if (warn && index === 0) node.classList.add("pcl-modal__button--red");
-        node.textContent = button.label ?? "确定";
-        node.addEventListener("click", () => finish(index));
-        this.modalButtons.append(node);
-      });
-
-      document.addEventListener("keydown", onKeyDown);
-      window.setTimeout(() => {
-        const activeButton = this.modalButtons.children[highlightIndex] || this.modalButtons.querySelector("button");
-        activeButton?.focus();
-      }, 40);
-    });
+  openModal(options) {
+    return this.modal.present(options);
   }
 
   setLoading(visible, text = "正在加载主页…") {
