@@ -20,15 +20,17 @@
     <div class="ambient__grid"></div>
     <div class="ambient__glow ambient__glow--one"></div>
     <div class="ambient__glow ambient__glow--two"></div>
-    <img class="ambient__block ambient__block--one" src="assets/pcl/images/Blocks/Grass.png" alt="">
-    <img class="ambient__block ambient__block--two" src="assets/pcl/images/Blocks/CommandBlock.png" alt="">
+    <img class="ambient__block ambient__block--one" src="assets/pcl/images/Blocks/Grass.png"
+         width="64" height="64" decoding="async" alt="">
+    <img class="ambient__block ambient__block--two" src="assets/pcl/images/Blocks/CommandBlock.png"
+         width="64" height="64" decoding="async" alt="">
     <span class="ambient__wordmark">PCL</span>
   </div>
 
   <header class="lab-header">
     <div class="lab-brand">
       <span class="lab-brand__mark lab-brand__mark--image" aria-hidden="true">
-        <img src="assets/pcl/images/LogoHex.png" width="32" height="36" alt="">
+        <img src="assets/pcl/images/LogoHex.png" width="32" height="36" decoding="async" alt="">
       </span>
       <span class="lab-brand__text">
         <span class="lab-brand__eyebrow">第三方 · CUSTOM HOMEPAGE VIEWER</span>
@@ -127,7 +129,7 @@
             <h2 class="section-heading__title">快速预设</h2>
             <span class="section-heading__en">PRESETS</span>
           </header>
-          <div class="preset-list" id="presetList">
+          <div class="preset-list" id="presetList" role="group" aria-label="内置示例预设">
             <button class="preset-item is-active" type="button" data-preset="tutorial">
               <span class="preset-item__glyph" aria-hidden="true">
                 <svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 7h8M6 10h8M6 13h5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
@@ -166,7 +168,8 @@
             <input class="preset-search" id="pclPresetSearch" type="search" spellcheck="false"
                    autocomplete="off" aria-label="搜索 PCL2 预设" placeholder="搜索名称或域名">
           </div>
-          <div class="preset-list preset-list--online" id="pclPresetList" aria-label="PCL2 启动器在线预设"></div>
+          <div class="preset-list preset-list--online" id="pclPresetList" role="group"
+               aria-label="PCL2 启动器在线预设"></div>
           <p class="preset-empty" id="pclPresetEmpty" hidden>没有匹配的预设</p>
           <p class="field-note preset-note">
             这 25 项来自 PCL2 启动器内置主页列表。在线项会优先使用 <code>PCL2/2.99.0.0</code> UA；
@@ -305,7 +308,8 @@
                 </div>
 
                 <button class="pcl-version-card" id="pclVersionCard" type="button">
-                  <span class="pcl-version-card__icon"><img src="assets/pcl/images/Blocks/Grass.png" alt=""></span>
+                  <span class="pcl-version-card__icon"><img src="assets/pcl/images/Blocks/Grass.png" width="64"
+                      height="64" decoding="async" alt=""></span>
                   <span class="pcl-version-card__body">
                     <span class="pcl-version-card__label">当前版本</span>
                     <strong class="pcl-version-card__name" id="pclVersionName">1.20.1-Fabric</strong>

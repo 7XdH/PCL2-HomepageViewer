@@ -285,6 +285,13 @@ export async function runRegression() {
     if (total !== PCL_PRESETS.length) {
       throw new Error(`预设数量错误：${total}，期望 ${PCL_PRESETS.length}`);
     }
+    // aria-label 只有在有 role 时才命名分组，两个预设面板都必须带 role。
+    for (const id of ["presetList", "pclPresetList"]) {
+      const panel = document.getElementById(id);
+      if (panel.getAttribute("role") !== "group" || !panel.getAttribute("aria-label")) {
+        throw new Error(`${id} 缺少 role="group" 或 aria-label`);
+      }
+    }
     if (!list.querySelector(".preset-state--blocked")) throw new Error("安全阻止状态没有显示");
     if (!list.querySelector(".preset-state--warn")) throw new Error("上游不可用状态没有显示");
 
