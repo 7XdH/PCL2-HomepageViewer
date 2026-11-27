@@ -418,10 +418,12 @@ body {
 }
 
 /* Only the active tab holds the roving tabindex, so the ring has to read as
-   "this tab", not "this panel is selected" — match the input focus ring. */
+   "this tab", not "this panel is selected". The ring is an outline, not a
+   translucent box-shadow: forced colors drops box-shadow entirely, and the
+   outline hugs the pill so it never bleeds into the 3px gap around it. */
 .source-tab:focus-visible {
-  outline: 0;
-  box-shadow: 0 0 0 3px rgba(19, 112, 243, 0.28);
+  outline: 2px solid var(--pcl-c3);
+  outline-offset: 0;
 }
 
 .source-tab-panels {
@@ -556,9 +558,12 @@ body {
   color: var(--pcl-gray4);
 }
 
-.lab-input:focus {
+/* The 1px border and the 0.1-alpha halo are decoration: keyboard focus has to
+   come from an outline, which is also the only ring forced colors keeps. */
+.lab-input:focus-visible {
   border-color: var(--pcl-c3);
-  outline: 0;
+  outline: 2px solid var(--pcl-c3);
+  outline-offset: 1px;
   box-shadow: 0 0 0 3px rgba(19, 112, 243, 0.1);
 }
 
@@ -1785,6 +1790,23 @@ body {
   background: var(--pcl-c7);
   font-family: var(--pcl-mono);
   font-size: 10px;
+}
+
+/* Forced colors flattens backgrounds, shadows and translucent tints, so both
+   the selected tab and the focus rings would vanish. Restate them with system
+   colors: Highlight fills the selected tab, and every ring keeps an outline. */
+@media (forced-colors: active) {
+  .source-tab[aria-selected="true"] {
+    color: HighlightText;
+    background: Highlight;
+  }
+
+  .source-tab:focus-visible,
+  .lab-input:focus-visible,
+  .preset-search:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
 }
 
 body.is-dragging-file .stage__frame::after {

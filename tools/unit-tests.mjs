@@ -493,6 +493,35 @@ test("styles: Firefox scrollbar fallbacks", () => {
   assert.match(css, /\.pcl-modal__caption\s*\{[^}]*scrollbar-width:\s*thin;[^}]*scrollbar-color:[^;]+;/s);
 });
 
+test("styles: keyboard focus rings are outlines, with a forced-colors fallback", () => {
+  const app = fs.readFileSync(new URL("../css/app.css", import.meta.url), "utf8");
+  const rule = (source, selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+    assert.ok(match, `缺少样式规则 ${selector}`);
+    return match[1];
+  };
+
+  // 焦点环必须是 outline：forced colors 会整个丢掉 box-shadow，而 0.28/0.1
+  // alpha 的半透明阴影本身也达不到 3:1。这两条曾经用 outline:0 换阴影。
+  for (const selector of [".source-tab:focus-visible", ".lab-input:focus-visible"]) {
+    const body = rule(app, selector);
+    assert.match(body, /outline:\s*2px solid/, `${selector} 需要 2px outline 焦点环`);
+    assert.doesNotMatch(body, /outline:\s*(?:0|none)\b/, `${selector} 不能取消 outline`);
+  }
+
+  // 选中标签原本只靠背景色加阴影，forced colors 下两者都会消失，必须用系统色重述。
+  const forced = app.match(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/);
+  assert.ok(forced, "缺少 @media (forced-colors: active) 回退");
+  assert.match(forced[1], /\.source-tab\[aria-selected="true"\] \{[^}]*background: Highlight;/);
+  assert.match(forced[1], /outline: 2px solid Highlight;/);
+
+  // 深色主题曾用 :focus 覆写，会盖住 :focus-visible 的 outline。
+  const appearance = fs.readFileSync(new URL("../css/appearance.css", import.meta.url), "utf8");
+  assert.doesNotMatch(appearance, /\.lab-input:focus \{/, "深色主题不能用 :focus 覆写焦点态");
+  assert.match(appearance, /\.lab-input:focus-visible \{/);
+});
+
 test("boot: the fallback waits for ready, not just for the module", async () => {
   // js/boot.js must stay a classic script (it runs over file:// where ES modules
   // are blocked), so pull the decision table off the global it installs.

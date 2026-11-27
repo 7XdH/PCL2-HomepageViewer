@@ -287,8 +287,9 @@ html:is([data-theme="dark"], [data-theme="amoled"]) .lab-input::placeholder {
   color: #4d5864;
 }
 
-html:is([data-theme="dark"], [data-theme="amoled"]) .lab-input:focus {
+html:is([data-theme="dark"], [data-theme="amoled"]) .lab-input:focus-visible {
   border-color: rgba(120, 175, 230, 0.5);
+  outline-color: var(--pcl-c4);
   box-shadow: 0 0 0 3px rgba(90, 140, 190, 0.12);
 }
 
