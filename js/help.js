@@ -1,8 +1,19 @@
-const decodeXmlText = (value) => {
-  const area = document.createElement("textarea");
-  area.innerHTML = String(value ?? "");
-  return area.value;
-};
+const XML_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" };
+
+/**
+ * 解码 XML 实体。刻意不用 textarea + innerHTML：标题来自远程 XAML，
+ * 交给 HTML 解析器等于把一个不受信的注入面留在帮助链路上。
+ * 这里只做字符级替换，未知实体原样保留（与 textarea 的旧行为一致）。
+ */
+const decodeXmlText = (value) =>
+  String(value ?? "").replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z][a-zA-Z0-9]*);/g, (match, body) => {
+    if (body[0] === "#") {
+      const hex = body[1] === "x" || body[1] === "X";
+      const code = Number.parseInt(body.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    return XML_ENTITIES[body.toLowerCase()] ?? match;
+  });
 
 const normalizeHelpAddress = (raw) =>
   String(raw ?? "")

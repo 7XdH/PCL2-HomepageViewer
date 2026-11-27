@@ -19,7 +19,7 @@ import {
 } from "../js/xaml.js";
 import { buildPalette, normalizeHue } from "../js/theme.js";
 import { BBOX_CACHE_LIMIT, bboxCache, rememberBBox } from "../js/renderer/helpers.js";
-import { helpJsonTitle, resolveHelpUrls, resolveHelpXamlUrl } from "../js/help.js";
+import { helpJsonTitle, helpTitleFromXaml, resolveHelpUrls, resolveHelpXamlUrl } from "../js/help.js";
 import { isOpenableExternalUrl, isMinecraftUrl, normalizeExternalUrl, parseRemoteHomeUrl } from "../js/url.js";
 import { classifyRenderError, renderErrorCaption } from "../js/app/render-error.js";
 import { exportFileName, resolveExportSource, safeFileName } from "../js/app/export-source.js";
@@ -270,6 +270,10 @@ test("help: URL conversion and metadata", () => {
   assert.equal(resolveHelpUrls("javascript:alert(1)"), null);
   assert.equal(helpJsonTitle('{"Title":"  PCL Help  "}'), "PCL Help");
   assert.equal(helpJsonTitle("not json", "fallback"), "fallback");
+  // 标题里的 XML 实体必须解码（&amp; / 数字引用 / 十六进制引用），未知实体原样保留。
+  assert.equal(helpTitleFromXaml('<local:MyCard Title="A &amp; B &#38; C &#x26; D"/>'), "A & B & C & D");
+  assert.equal(helpTitleFromXaml('<local:MyCard Title="&lt;测试&gt;"/>'), "<测试>");
+  assert.equal(helpTitleFromXaml('<local:MyCard Title="A &nbsp; B"/>'), "A &nbsp; B");
 });
 
 test("url: external protocol whitelist", () => {
