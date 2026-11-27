@@ -761,7 +761,11 @@ body {
 
 .section-heading__action {
   margin-left: auto;
-  padding: 0;
+  /* 命中区至少 24×24：负外边距抵消撑高，标题行高度保持不变。 */
+  min-width: 24px;
+  min-height: 24px;
+  margin-block: -5px;
+  padding: 0 4px;
   border: 0;
   color: var(--pcl-gray3);
   background: transparent;
@@ -1469,6 +1473,10 @@ body {
 
 .event-strip__more {
   flex: none;
+  /* 命中区至少 24×24：负外边距让事件条高度不被撑大。 */
+  min-width: 24px;
+  min-height: 24px;
+  margin-block: -4px;
   padding: 2px 5px;
   border: 0;
   border-radius: 3px;

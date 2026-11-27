@@ -2197,6 +2197,29 @@ export async function runRegression() {
     return { scale, margins, required };
   });
 
+  await makeCheck(results, "可点击控件达到 24×24 命中区", async () => {
+    // 这些控件的字号很小，命中区靠 min-inline/min-block 撑到 24px，再用负外边距
+    // 抵消对行高的影响，所以直接量真实盒子而不是相信样式表。
+    const targets = [
+      ["#clearVarsBtn", document.getElementById("clearVarsBtn")],
+      ["#eventLogBtn", document.getElementById("eventLogBtn")],
+      ...[...document.querySelectorAll("#themeSwitch [data-appearance]")].map((node) => [
+        `#themeSwitch [${node.dataset.appearance}]`,
+        node
+      ])
+    ];
+    const sizes = {};
+    for (const [label, node] of targets) {
+      if (!node) throw new Error(`找不到可点击控件：${label}`);
+      const rect = node.getBoundingClientRect();
+      if (rect.width < 23.5 || rect.height < 23.5) {
+        throw new Error(`${label} 命中区 ${rect.width.toFixed(1)}×${rect.height.toFixed(1)} 小于 24×24`);
+      }
+      sizes[label] = [Math.round(rect.width), Math.round(rect.height)];
+    }
+    return sizes;
+  });
+
   await makeCheck(results, "玻璃衬底跟随窗口", async () => {
     const scaler = document.getElementById("pclScaler");
     if (!scaler) throw new Error("找不到 PCL 缩放容器");

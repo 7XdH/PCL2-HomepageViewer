@@ -37,7 +37,9 @@
 
 .theme-switch__item {
   flex: none;
-  height: 22px;
+  /* 命中区至少 24×24：比容器内高多 2px，用负外边距回填，胶囊外观不变。 */
+  height: 24px;
+  margin-block: -1px;
   padding: 0 9px;
   border: 0;
   border-radius: 11px;
